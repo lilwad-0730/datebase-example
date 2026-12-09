@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>動態視覺原型（示例資料）</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./visuals.css">
+<style>body{font-family:system-ui,sans-serif;margin:0;padding:1rem;background:#f8fafc}button,input{min-height:44px;font:inherit}#message{padding:.5rem;border:1px solid #94a3b8;background:#fff}</style>
+</head>
+<body>
+<h1>動態視覺原型</h1>
+<p>以下全為示例資料，不會儲存。</p>
+<p><button type="button" id="enter">播放卡片出現</button></p>
+<div id="room"></div>
+<form id="form">
+  <label>預計人數 <input id="people" type="number" inputmode="numeric" value="20"></label>
+  <button>模擬儲存</button>
+</form>
+<p id="message" role="status">尚未送出。</p>
+<script type="module" src="./demo.js"></script>
+</body>
+</html>

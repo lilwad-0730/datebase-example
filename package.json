@@ -1,0 +1,17 @@
+{
+  "name": "activity-room-booking",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.9.0" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "db:migrate": "node --env-file-if-exists=.env server/migrate.js",
+    "test": "node --test server/validation.test.js",
+    "test:mysql": "node --env-file-if-exists=.env --test server/smoke.test.js"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "mysql2": "3.24.6"
+  }
+}

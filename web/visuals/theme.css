@@ -1,0 +1,201 @@
+/*
+ * 網站外觀主題：放在 /styles.css 與 /visuals/visuals.css 之後載入。移除該行即回到原外觀。
+ * 深色、大字、直角、單一黃色強調的動態風格（參考 motion.dev 的視覺語言，樣式為本專案自行撰寫）。
+ * 動畫在 fx.js／hero.js；沒有它們時此檔仍是完整可用的靜態外觀。
+ */
+:root {
+  --ink: #f2f2ee;
+  --ground: #0a0a0b;
+  --panel: #131316;
+  --field: #1a1a1f;
+  --hairline: #2a2a31;
+  --control-line: #74747f;
+  --accent: #ffd60a;
+  --accent-ink: #14120a;
+  --free-bg: #0d2b1c;
+  --free-fg: #5ee79a;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, "Noto Sans TC", "Microsoft JhengHei", monospace;
+  --r: 3px;
+  /* 沿用原樣式的變數名稱 */
+  --dark: var(--ground);
+  --green: var(--accent);
+  --muted: #a6a6b0;
+  --line: var(--hairline);
+  --surface: var(--panel);
+  --error: #ff9188;
+  color-scheme: dark;
+  color: var(--ink);
+  background: var(--ground);
+}
+html { scroll-padding-top: 5rem; }
+body { background: var(--ground); counter-reset: part; }
+.shell { width: min(72rem, calc(100% - 2rem)); }
+::selection { background: var(--accent); color: var(--accent-ink); }
+
+/* 首屏 */
+.masthead { position: relative; isolation: auto; background: var(--ground); color: var(--ink); border-bottom: 1px solid var(--hairline); }
+/* 淡格線 */
+.masthead::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(#ffffff0d 1px, transparent 1px), linear-gradient(90deg, #ffffff0d 1px, transparent 1px);
+  background-size: 4rem 4rem;
+  -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
+.fx-sphere { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.top { position: relative; z-index: 2; border-bottom: 1px solid var(--hairline); min-height: 62px; }
+.brand { font-size: 1.1rem; }
+.brand::before { content: ""; width: .7rem; height: .7rem; margin-right: .55rem; background: var(--accent); transform: skewX(-18deg); }
+nav { gap: .25rem; }
+.top nav a { justify-content: center; min-width: 44px; padding-inline: .85rem; border-radius: var(--r); color: var(--ink); font-family: var(--mono); font-weight: 600; letter-spacing: .08em; }
+.intro { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; min-height: min(34rem, 66vh); padding-block: 3rem 2rem; }
+.intro .fx-kicker { margin: 0 0 1.25rem; padding: .4rem .75rem; background: var(--accent); color: var(--accent-ink); font: 700 .8125rem/1.4 var(--mono); letter-spacing: .1em; }
+.intro h1 { max-width: 9em; margin-bottom: 1rem; font-size: clamp(2.6rem, 8vw, 5.75rem); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; text-shadow: 0 2px 24px var(--ground); }
+.fx-char { display: inline-block; white-space: pre; }
+.intro p:not(.fx-kicker) { max-width: 28em; margin: 0; color: var(--muted); font-size: 1.125rem; text-shadow: 0 1px 12px var(--ground); }
+.intro .fx-pause { align-self: flex-end; min-height: 44px; margin-top: 1rem; padding: .25rem .75rem; border: 1px solid var(--hairline); background: #0a0a0bcc; color: var(--muted); font: 500 .8125rem var(--mono); }
+
+/* 捲動後的浮動導覽與進度條 */
+nav.fx-float { position: fixed; top: .6rem; left: 50%; z-index: 40; flex-wrap: nowrap; width: max-content; max-width: calc(100% - 1rem); padding: .3rem; border: 1px solid #45454f; border-radius: 999px; background: #17171bf2; box-shadow: 0 12px 40px #000c; transform: translateX(-50%); }
+nav.fx-float a { border-radius: 999px; }
+nav.fx-away:not(:focus-within) { transform: translate(-50%, -180%); visibility: hidden; }
+.top nav a[aria-current="true"] { background: var(--accent); color: var(--accent-ink); }
+.fx-progress { position: fixed; top: 0; left: 0; z-index: 50; width: 100%; height: 3px; background: var(--accent); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+
+/* 區塊：大標題加編號 */
+section { margin-top: clamp(4rem, 10vw, 7rem); scroll-margin-top: 4.5rem; }
+main > section:first-child { margin-top: 3rem; }
+main > section:not(#admin) > h2, .section-heading h2 { counter-increment: part; font-size: clamp(1.9rem, 5vw, 3.25rem); font-weight: 800; letter-spacing: -.01em; }
+main > section:not(#admin) > h2::before, .section-heading h2::before { content: "0" counter(part); display: block; margin-bottom: .5rem; color: var(--accent); font: 700 .875rem var(--mono); letter-spacing: .15em; }
+main > section:not(#admin) > h2 { margin-bottom: 1.5rem; }
+.section-heading { justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; }
+.section-heading span { color: var(--muted); font: 500 .875rem var(--mono); }
+
+/* 卡片：直角、細線、游標光暈 */
+.panel, .room { position: relative; border: 1px solid transparent; border-radius: var(--r);
+  background: linear-gradient(var(--panel), var(--panel)) padding-box,
+    radial-gradient(18rem circle at var(--mx, -30rem) var(--my, -30rem), var(--accent), var(--hairline) 70%) border-box; }
+
+/* 表單 */
+label { font-weight: 600; }
+input, select { min-height: 52px; background: var(--field); color: var(--ink); border-color: var(--control-line); border-radius: var(--r); }
+option { background: var(--field); color: var(--ink); }
+input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 4px #ffd60a26; }
+/* 不用 :user-invalid 畫紅框：成功送出後清空欄位仍會符合，與成功訊息矛盾。錯誤由瀏覽器驗證提示與 .message.error 說明。 */
+.check { min-height: 48px; }
+.check input { min-height: 20px; height: 20px; accent-color: var(--accent); }
+
+/* 按鈕 */
+button { min-height: 52px; padding-inline: 1.5rem; border-radius: var(--r); background: var(--accent); color: var(--accent-ink); font-family: var(--mono); font-weight: 700; letter-spacing: .06em; }
+form button[type="submit"]:not(.danger)::after { content: "→"; display: inline-block; margin-left: .9rem; }
+.secondary, .sc-root .sc-button, .rv-button { color: var(--ink); background: transparent; border: 1px solid var(--control-line); border-radius: var(--r); font-family: var(--mono); font-weight: 600; }
+.danger { color: var(--error); background: transparent; border-color: var(--error); }
+button:disabled { opacity: .55; }
+:focus-visible, .rv-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* 狀態訊息 */
+.message { color: var(--ink); font-weight: 500; }
+.message.error { color: #ffd9d5; }
+.message.error:not(:empty) { padding: .75rem 1rem; border: 1px solid var(--error); border-left-width: 5px; border-radius: var(--r); background: #33100d; font-weight: 700; }
+
+/* 教室卡片 */
+.room-grid { gap: 1.25rem; margin-top: 1.5rem; }
+.room h3 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; }
+.room .meta { margin-block: .25rem; }
+.room h4 { margin: 1.25rem 0 .25rem; color: var(--muted); font: 700 .875rem var(--mono); letter-spacing: .1em; }
+.room > .rows li { padding-block: .5rem; border-bottom: 0; }
+.room > .rows li strong { color: var(--free-fg); font: 700 1.25rem var(--mono); }
+.room details { border-top: 1px solid var(--hairline); }
+.receipt { border: 1px solid var(--accent); background: #1d1a08; box-shadow: 0 0 60px #ffd60a24; }
+.receipt h3 { font-size: 1.75rem; color: var(--accent); }
+.receipt code { font: 1.15rem var(--mono); user-select: all; overflow-wrap: anywhere; }
+dt { color: var(--muted); }
+
+/* 管理區 */
+#admin > details > summary { color: var(--muted); border-block: 1px solid var(--hairline); font-family: var(--mono); }
+#admin > details > .panel { margin-top: .75rem; }
+
+/* 課表 */
+.schedule-host { margin-top: 1.25rem; }
+.sc-root, .rv-card { color: var(--ink); }
+.sc-root .sc-button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+/* 日期欄不被前後鈕擠窄：放不下就換行 */
+.sc-toolbar .sc-date { width: min(11rem, 100%); flex: 0 0 min(11rem, 100%); max-width: 100%; }
+/* 字體放大時工具列群組與日期欄可收縮、換行，不撐寬整頁 */
+.sc-toolbar .sc-group { min-width: 0; max-width: 100%; }
+.sc-key { border-color: var(--hairline); border-radius: var(--r); }
+.sc-key.sc-free { border-color: var(--free-fg); }
+.sc-scroll { background: var(--panel); border-color: var(--hairline); border-radius: var(--r); }
+.sc-table { font-family: var(--mono); }
+.sc-table th, .sc-table td { border-color: var(--ground); border-width: 0 2px 2px 0; }
+.sc-table thead th, .sc-table .sc-hour { background: #1f1f25; color: var(--ink); }
+.sc-free { background: var(--free-bg); color: var(--free-fg); }
+.sc-busy { background: #4a1f10; color: #ffc4ad; }
+.sc-past, .sc-key.sc-past { background: #17171b; color: #92929c; }
+.sc-unknown { background: repeating-linear-gradient(45deg, #17171b, #17171b 6px, #26262c 6px, #26262c 12px); color: var(--ink); }
+.sc-root .sc-slot { min-height: 44px; padding: 0; border-radius: 0; background: transparent; color: var(--free-fg); }
+.sc-root .sc-slot:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+/* 教室示意 */
+.rv-card { max-width: none; padding: 0; border: 0; background: transparent; }
+/* 教室卡片已列出名稱、位置、容量與設備，示意圖內不重複 */
+.room .rv-title, .room .rv-info { display: none; }
+.rv-floor { fill: var(--field); stroke: var(--control-line); }
+.rv-seat { fill: var(--accent); }
+.rv-screen { fill: #8fd3ff; }
+.rv-board { fill: #f2f2ee; }
+.rv-note { color: var(--muted); }
+
+/* 成功彩點 */
+.fx-burst { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
+.fx-dot { position: absolute; width: 10px; height: 10px; background: var(--accent); }
+.fx-dot-1 { background: var(--free-fg); border-radius: 50%; }
+.fx-dot-2 { width: 5px; height: 16px; background: var(--ink); }
+
+@media (max-width: 28rem) {
+  .top { gap: 0 .5rem; }
+  nav { gap: 0; }
+  .top nav a { padding-inline: .5rem; font-size: .8125rem; letter-spacing: .02em; }
+  .intro { min-height: 25rem; padding-block: 2rem 1rem; }
+  .intro h1 { max-width: 4.2em; font-size: min(3.75rem, 15vw); }
+  .intro p:not(.fx-kicker) { font-size: 1rem; }
+  .intro .fx-kicker { margin-bottom: 1rem; }
+  main > section:first-child { margin-top: 2rem; }
+  #search-form .fields { gap: .75rem; }
+  #search-form .fields > :nth-child(-n + 2) { grid-column: auto; }
+  #search-form input, #search-form select { padding-inline: .5rem; }
+  .sc-toolbar .sc-date { width: min(9.5rem, 100%); flex-basis: min(9.5rem, 100%); }
+  .sc-root .sc-button { padding-inline: .7rem; }
+  .room, .panel { padding: 1rem; }
+}
+@media (hover: hover) {
+  .top nav a:hover { background: #26262d; color: var(--accent); text-decoration: none; }
+  .top nav a[aria-current="true"]:hover { background: var(--accent); color: var(--accent-ink); }
+  button:not(:disabled):hover { filter: brightness(1.12); }
+  .sc-root .sc-slot:hover { background: var(--free-fg); color: #04170c; filter: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button, .top nav a, .sc-slot, input, select { transition: background-color .18s ease, color .18s ease, filter .18s ease, box-shadow .2s ease; }
+  nav.fx-float { transition: transform .45s cubic-bezier(.2, 1.3, .4, 1), visibility .45s; }
+  .room { transition: translate .35s cubic-bezier(.2, 1.4, .4, 1); }
+  form button[type="submit"]::after { transition: margin .3s cubic-bezier(.2, 1.6, .4, 1); }
+  form button[type="submit"]:hover::after { margin-left: 1.5rem; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .room:hover { translate: 0 -6px; }
+}
+@media (max-width: 22rem) {
+  #search-form .fields > :nth-child(-n + 2) { grid-column: 1 / -1; }
+}
+/* 文字放大（根字級加大）：查詢欄位依可用寬度自動改單欄。媒體查詢量不到根字級，故以 rem 欄寬判斷。 */
+@media (max-width: 42rem) {
+  /* 最多兩欄；欄寬放不下日期時改單欄 */
+  .fields, #search-form .fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8.25rem, calc(50% - 1rem))), 1fr)); }
+}
+@media (max-width: 28rem) {
+  .fields { grid-template-columns: minmax(0, 1fr); }
+  #search-form .fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(6.5rem, calc(50% - 1rem))), 1fr)); }
+}
+@media (max-width: 28rem) {
+  /* 窄畫面的留白設上限，放大文字時把寬度留給欄位內容 */
+  .shell { width: calc(100% - min(2rem, 32px)); }
+  .room, .panel { padding: min(1rem, 16px); }
+  input, select, #search-form input, #search-form select { padding-inline: min(.5rem, 8px); }
+}

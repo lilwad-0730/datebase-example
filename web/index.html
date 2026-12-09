@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0b">
+  <title>活動教室使用登記</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/visuals/visuals.css">
+  <link rel="stylesheet" href="/visuals/theme.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell top">
+      <a class="brand" href="#availability">活動教室</a>
+      <nav aria-label="主要導覽">
+        <a href="#availability">查時段</a>
+        <a href="#booking">預約</a>
+        <a href="#manage">管理登記</a>
+      </nav>
+    </div>
+    <div class="shell intro">
+      <h1>活動教室使用登記</h1>
+      <p>查詢空檔、登記教室，或用管理碼修改既有預約。</p>
+    </div>
+  </header>
+  <main class="shell">
+    <section id="availability" aria-labelledby="availability-title">
+      <div class="section-heading">
+        <h2 id="availability-title">查詢教室時段</h2>
+        <span>台灣時間 08:00–22:00</span>
+      </div>
+      <form id="search-form" class="panel">
+        <div class="fields">
+          <label>日期 <input type="date" name="date" required></label>
+          <label>教室 <select name="room_id"><option value="">全部教室</option></select></label>
+          <label>查詢開始 <select name="from" data-times="start" required></select></label>
+          <label>查詢結束 <select name="to" data-times="end" required></select></label>
+        </div>
+        <button type="submit">查詢時段</button>
+      </form>
+      <p class="message" id="search-message" role="status">正在連線，服務可能正在喚醒…</p>
+      <div id="schedule" class="schedule-host" aria-label="教室 A、B 課表" hidden></div>
+      <div id="rooms" class="room-grid"></div>
+    </section>
+    <section id="booking" aria-labelledby="booking-title">
+      <h2 id="booking-title" tabindex="-1">登記教室</h2>
+      <form id="booking-form" class="panel">
+        <div class="fields">
+          <label>教室 <select name="room_id" required></select></label>
+          <label>日期 <input type="date" name="date" required></label>
+          <label>開始時間 <select name="from" data-times="start" required></select></label>
+          <label>結束時間 <select name="to" data-times="end" required></select></label>
+          <label>活動名稱 <input name="activity_name" maxlength="150" required></label>
+          <label>預計人數 <input name="expected_attendees" type="number" min="1" step="1" inputmode="numeric" required></label>
+          <label>登記者展示代號 <input name="name" maxlength="120" required></label>
+          <label>聯絡資料（請填虛構資料） <input name="contact" maxlength="255" required></label>
+        </div>
+        <button type="submit">送出登記</button>
+        <p class="message" role="status"></p>
+      </form>
+      <div class="panel receipt" id="receipt" tabindex="-1" hidden>
+        <h3>登記成功</h3>
+        <p>請保存下方資訊。管理碼只在本次送出後顯示。</p>
+        <dl>
+          <div><dt>登記編號</dt><dd id="receipt-id"></dd></div>
+          <div><dt>管理碼</dt><dd><code id="receipt-code"></code></dd></div>
+        </dl>
+        <button type="button" class="secondary" id="use-receipt">用這組資料管理登記</button>
+      </div>
+    </section>
+    <section id="manage" aria-labelledby="manage-title">
+      <h2 id="manage-title">修改或取消登記</h2>
+      <form id="lookup-form" class="panel">
+        <div class="fields">
+          <label>登記編號 <input name="id" inputmode="numeric" pattern="[1-9][0-9]*" required></label>
+          <label>管理碼 <input name="code" type="password" autocomplete="off" maxlength="64" required></label>
+        </div>
+        <button type="submit">查找登記</button>
+        <p class="message" role="status"></p>
+      </form>
+      <form id="edit-form" class="panel" hidden>
+        <h3 id="edit-title" tabindex="-1">修改登記</h3>
+        <div class="fields">
+          <label>教室 <select name="room_id" required></select></label>
+          <label>日期 <input type="date" name="date" required></label>
+          <label>開始時間 <select name="from" data-times="start" required></select></label>
+          <label>結束時間 <select name="to" data-times="end" required></select></label>
+          <label>活動名稱 <input name="activity_name" maxlength="150" required></label>
+          <label>預計人數 <input name="expected_attendees" type="number" min="1" step="1" inputmode="numeric" required></label>
+        </div>
+        <div class="actions">
+          <button type="submit">儲存修改</button>
+          <button type="button" class="danger" id="cancel-booking">取消這筆登記</button>
+        </div>
+        <p class="message" role="status"></p>
+      </form>
+    </section>
+    <section id="admin">
+      <details>
+        <summary>教室管理與登記者查詢</summary>
+        <form id="admin-login" class="panel">
+          <label>管理者密碼 <input type="password" name="password" autocomplete="off" required></label>
+          <button type="submit">開啟管理</button>
+          <p class="message" role="status"></p>
+        </form>
+        <div id="admin-content" hidden>
+          <form id="room-form" class="panel">
+            <h3>教室資料</h3>
+            <label>選擇要編輯的教室 <select id="admin-rooms"><option value="">新增教室</option></select></label>
+            <div class="fields">
+              <label>教室名稱 <input name="name" maxlength="120" required></label>
+              <label>位置 <input name="location" maxlength="255" required></label>
+              <label>容量 <input name="capacity" type="number" inputmode="numeric" min="1" step="1" required></label>
+              <label>設備 <input name="equipment" maxlength="1000"></label>
+            </div>
+            <label class="check"><input type="checkbox" name="is_active" checked> 啟用教室</label>
+            <button type="submit">儲存教室</button>
+            <p class="message" role="status"></p>
+          </form>
+          <div class="panel">
+            <h3>登記者</h3>
+            <ul id="admin-registrants" class="rows"></ul>
+          </div>
+          <form id="registrant-form" class="panel">
+            <h3>新增登記者</h3>
+            <div class="fields">
+              <label>姓名或展示代號 <input name="name" maxlength="120" required></label>
+              <label>聯絡資料（請填虛構資料） <input name="contact" maxlength="255" required></label>
+            </div>
+            <button type="submit">新增登記者</button>
+            <p class="message" role="status"></p>
+          </form>
+          <div class="panel">
+            <h3>停用教室的既有登記</h3>
+            <ul id="inactive-bookings" class="rows"></ul>
+          </div>
+          <form id="admin-cancel" class="panel">
+            <h3>代為取消登記</h3>
+            <label>登記編號 <input name="id" inputmode="numeric" pattern="[1-9][0-9]*" required></label>
+            <button type="submit" class="danger">取消登記</button>
+            <p class="message" role="status"></p>
+          </form>
+        </div>
+      </details>
+    </section>
+  </main>
+</body>
+</html>
